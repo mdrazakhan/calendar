@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Modern Calendar</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    body {
+      background-color: #1e1e2f;
+      color: white;
+      font-family: 'Segoe UI', sans-serif;
+      padding: 2rem;
+    }
+    .calendar {
+      max-width: 500px;
+      margin: auto;
+      background: #2e2e48;
+      padding: 20px;
+      border-radius: 15px;
+      box-shadow: 0 0 15px rgba(0,0,0,0.3);
+    }
+    .calendar table {
+      width: 100%;
+      margin-top: 15px;
+    }
+    .calendar th,
+    .calendar td {
+      text-align: center;
+      padding: 10px;
+      border-radius: 10px;
+    }
+    .calendar td:hover {
+      background: #3a3a5c;
+      cursor: pointer;
+    }
+    select {
+      background-color: #3a3a5c;
+      color: white;
+      border: none;
+      padding: 5px 10px;
+      border-radius: 8px;
+      margin: 5px;
+    }
+    .day-header {
+      color: #a5a5d6;
+    }
+  </style>
+</head>
+<body>
+
+<div class="calendar text-center">
+  <h3 class="mb-3">📅 Custom Calendar</h3>
+  <div class="d-flex justify-content-center mb-3">
+    <select id="month"></select>
+    <select id="year"></select>
+  </div>
+  <table class="table table-borderless text-white">
+    <thead>
+      <tr class="day-header">
+        <th>Sun</th><th>Mon</th><th>Tue</th><th>Wed</th>
+        <th>Thu</th><th>Fri</th><th>Sat</th>
+      </tr>
+    </thead>
+    <tbody id="calendar-body"></tbody>
+  </table>
+</div>
+
+<script>
+  const monthNames = [
+    "January", "February", "March", "April", "May", "June",
+    "July", "August", "September", "October", "November", "December"
+  ];
+
+  const monthSelect = document.getElementById("month");
+  const yearSelect = document.getElementById("year");
+  const calendarBody = document.getElementById("calendar-body");
+
+  const today = new Date();
+  let currentMonth = today.getMonth();
+  let currentYear = today.getFullYear();
+
+  function generateYearOptions(start, end) {
+    for (let year = start; year <= end; year++) {
+      const option = document.createElement("option");
+      option.value = year;
+      option.text = year;
+      if (year === currentYear) option.selected = true;
+      yearSelect.appendChild(option);
+    }
+  }
+
+  function generateMonthOptions() {
+    monthNames.forEach((month, index) => {
+      const option = document.createElement("option");
+      option.value = index;
+      option.text = month;
+      if (index === currentMonth) option.selected = true;
+      monthSelect.appendChild(option);
+    });
+  }
+
+  function generateCalendar(month, year) {
+    calendarBody.innerHTML = "";
+
+    const firstDay = new Date(year, month, 1).getDay();
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+    let date = 1;
+    for (let i = 0; i < 6; i++) {
+      const row = document.createElement("tr");
+
+      for (let j = 0; j < 7; j++) {
+        const cell = document.createElement("td");
+
+        if (i === 0 && j < firstDay) {
+          cell.innerHTML = "";
+        } else if (date > daysInMonth) {
+          break;
+        } else {
+          cell.innerHTML = date;
+          if (date === today.getDate() && year === today.getFullYear() && month === today.getMonth()) {
+            cell.style.backgroundColor = "#4b4b74";
+          }
+          date++;
+        }
+
+        row.appendChild(cell);
+      }
+
+      calendarBody.appendChild(row);
+
+      if (date > daysInMonth) break;
+    }
+  }
+
+  monthSelect.addEventListener("change", () => {
+    currentMonth = parseInt(monthSelect.value);
+    generateCalendar(currentMonth, currentYear);
+  });
+
+  yearSelect.addEventListener("change", () => {
+    currentYear = parseInt(yearSelect.value);
+    generateCalendar(currentMonth, currentYear);
+  });
+
+  // Initialize
+  generateMonthOptions();
+  generateYearOptions(currentYear - 50, currentYear + 20);
+  generateCalendar(currentMonth, currentYear);
+</script>
+
+</body>
+</html>
